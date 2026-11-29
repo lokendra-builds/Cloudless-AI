@@ -53,7 +53,7 @@
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "codeRepository": "https://github.com/lokendra-builds/Cloudless-AI",
-        "featureList": ["Runs local LLMs in the browser", "CPU (WebAssembly) and GPU (WebGPU) modes", "15 open models from 0.4 to 5 GB", "Live status of every reply with real timings", "Projects with instructions and knowledge files", "Reads text inside PDFs, in the browser", "Markdown notes", "Artifacts: HTML, SVG, Markdown and code, shared as self-contained links", "Opt-in web tools: Wikipedia, DuckDuckGo, Jina Reader, with cited sources", "Think mode for reasoning models", "Context window up to 32K tokens", "Works offline after the first model download", "No server, account or API key"],
+        "featureList": ["Runs local LLMs in the browser", "CPU (WebAssembly) and GPU (WebGPU) modes", "15 open models from 0.4 to 5 GB", "Live status of every reply with real timings", "Projects with instructions and knowledge files", "Reads text inside PDFs, in the browser", "PDF editor: text, images, highlights, signature, page tools", "Compress PDF in the browser", "Notes download as PDF", "Markdown notes", "Artifacts: HTML, SVG, Markdown and code, shared as self-contained links", "Opt-in web tools: Wikipedia, DuckDuckGo, Jina Reader, with cited sources", "Think mode for reasoning models", "Context window up to 32K tokens", "Works offline after the first model download", "No server, account or API key"],
         "screenshot": ["https://lokendra-builds.github.io/Cloudless-AI/assets/shot-chat.jpg", "https://lokendra-builds.github.io/Cloudless-AI/assets/shot-artifact.jpg"],
         "softwareVersion": "2026.11",
         "dateModified": "2026-11-27",
@@ -89,6 +89,17 @@
     }
   </script>
   <script type="module" src="js/app.js"></script>
+  <!-- Fetch every module the start screen needs at once, instead of one import level after another. -->
+  <link rel="modulepreload" href="js/storage.js">
+  <link rel="modulepreload" href="js/chats.js">
+  <link rel="modulepreload" href="js/pages.js">
+  <link rel="modulepreload" href="js/artifacts.js">
+  <link rel="modulepreload" href="js/llm.js">
+  <link rel="modulepreload" href="js/markdown.js">
+  <link rel="modulepreload" href="js/tools.js">
+  <link rel="modulepreload" href="js/escape.js">
+  <link rel="modulepreload" href="js/pdf-text.js">
+  <link rel="modulepreload" href="js/highlight.js">
 </head>
 <body>
   <noscript>
@@ -133,14 +144,17 @@
         <a class="nav-link" href="#/artifacts" data-nav="artifacts" title="Artifacts">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><span class="label">Artifacts</span>
         </a>
+        <a class="nav-link" href="#/tools" data-nav="tools" title="Tools: PDF editor, Compress PDF">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span class="label">Tools</span>
+        </a>
       </nav>
       <div class="group-label recents-label">Recents</div>
       <nav class="chat-list" id="chat-list" aria-label="Recent chats"></nav>
       <div class="side-foot">
-        <button class="user-btn" id="open-settings" type="button" aria-label="Settings">
+        <button class="user-btn" id="open-settings" type="button" title="Settings">
           <img class="avatar" src="assets/avatar-default.jpg" alt="" width="32" height="32">
           <span class="user-meta"><span class="user-name">You</span><span class="user-plan">Local · Private</span></span>
-          <svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="sr-only">, settings</span>
         </button>
       </div>
     </aside>
@@ -206,7 +220,7 @@
         <form class="composer" id="composer" autocomplete="off">
           <div class="attachments" id="attachments" hidden></div>
           <div class="slash-list" id="slash-list" role="listbox" aria-label="Commands" hidden></div>
-          <textarea id="input" rows="1" placeholder="How can I help you today?" aria-label="Message" aria-autocomplete="list" aria-controls="slash-list" aria-expanded="false"></textarea>
+          <textarea id="input" rows="1" placeholder="How can I help you today?" aria-label="Message" aria-autocomplete="list" aria-controls="slash-list"></textarea>
           <div class="composer-row">
             <button class="icon-btn attach" id="attach" type="button" aria-label="Attach text or code files" title="Attach text or code files (read in your browser)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>

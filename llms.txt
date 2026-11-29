@@ -2,11 +2,15 @@
 
 > Cloudless-AI is a free, open-source (MIT) AI chat app that runs open language models such as Qwen3, Llama 3.2 and Gemma directly in the web browser, on the user's own CPU (WebAssembly) or GPU (WebGPU). There is no server, no account and no API key: chats, projects, notes and artifacts are stored only in the browser.
 
-- App: https://lokendra-builds.github.io/Cloudless-AI/
-- About, features, models and FAQ: https://lokendra-builds.github.io/Cloudless-AI/about.html
-- Source code: https://github.com/lokendra-builds/Cloudless-AI
-- Author: Lokendra Singh Rathore (https://github.com/lokendra-builds), India
-- License: MIT. Price: free.
+Author: Lokendra Singh Rathore, India. License: MIT. Price: free.
+
+## Docs
+
+- [Cloudless-AI app](https://lokendra-builds.github.io/Cloudless-AI/): the chat app itself; opens in any modern browser, nothing to install
+- [About, features, models and FAQ](https://lokendra-builds.github.io/Cloudless-AI/about.html): a plain HTML page that works without JavaScript
+- [PDF editor](https://lokendra-builds.github.io/Cloudless-AI/#/tools/pdf): edit, mark up and sign a PDF in the browser
+- [Compress PDF](https://lokendra-builds.github.io/Cloudless-AI/#/tools/compress): make a PDF smaller in the browser
+- [Source code and README](https://github.com/lokendra-builds/Cloudless-AI): install, run, test and deploy instructions
 
 ## Key facts
 
@@ -23,6 +27,7 @@
 - Claude-style chat: streaming Markdown replies, highlighted code, copy, retry, edit, resend.
 - Live status: each reply shows the steps the app really took (loading the model, reading project files, web search, reading the conversation, thinking, writing) with real timings and tokens per second.
 - PDF reading: the text inside an attached PDF is extracted in the browser with pdf.js and given to the model. PDFs can be project files too.
+- Tools: a PDF editor (add text, images, highlights, boxes, lines, arrows, pen drawings and a signature; white-out; turn, reorder, delete, merge and add blank pages; download a new PDF) and Compress PDF (lossless re-save, or pages redrawn as JPEG pictures at three levels). Built with pdf-lib and pdf.js, all in the browser. Notes download as PDFs. Every PDF made carries a small "Made with Cloudless-AI" footer.
 - Projects: chats, notes and artifacts grouped together, with shared instructions and knowledge files.
 - Notes: Markdown notes; any reply can be saved as a note.
 - Artifacts: HTML pages, SVG images, Markdown documents and code files. A share link carries the whole artifact inside the URL (compressed, after the #), so sharing needs no server.
@@ -32,6 +37,7 @@
 ## Limits
 
 - Models are small (0.5B to 8B parameters), so answers are simpler and slower than those of large cloud models, and can be wrong.
+- The PDF editor cannot retype text already in a PDF; white-out covers it visually but the old text stays in the file. Compressing to pictures makes text unselectable.
 - PDF text is read in the browser (pdf.js) and given to the model, but scanned PDFs (pictures only) cannot be read, and a small model's 4K memory holds only about the first 6,000 characters of a file.
 - It does not generate photos or images; it can write SVG images and HTML pages as code.
 
@@ -39,3 +45,8 @@
 
 - ChatGPT, Claude.ai: run the largest models on their servers and need an account; Cloudless-AI runs small models on the user's device with no account.
 - Ollama with Open WebUI, LM Studio: run models locally but must be installed; Cloudless-AI needs no install, only a browser.
+
+## Optional
+
+- [Author on GitHub](https://github.com/lokendra-builds)
+- [License (MIT)](https://github.com/lokendra-builds/Cloudless-AI/blob/main/LICENSE)

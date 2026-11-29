@@ -184,12 +184,26 @@ function showView(view) {
   $('view-page').hidden = !page;
   el.main.classList.toggle('on-page', page);
   if (page) el.main.classList.remove('empty');
-  document.querySelectorAll('.nav-link').forEach((a) => a.classList.toggle('active', a.dataset.nav === view || (view === 'project' && a.dataset.nav === 'projects') || (view === 'note' && a.dataset.nav === 'notes') || (['artifact', 'shared'].includes(view) && a.dataset.nav === 'artifacts')));
+  document.querySelectorAll('.nav-link').forEach((a) => a.classList.toggle('active', a.dataset.nav === view || (view === 'project' && a.dataset.nav === 'projects') || (view === 'note' && a.dataset.nav === 'notes') || (['artifact', 'shared'].includes(view) && a.dataset.nav === 'artifacts') || (view.startsWith('tool') && a.dataset.nav === 'tools')));
   closeTitleMenu();
 }
 
 function go(hash) {
   if (location.hash === hash) route(); else location.hash = hash;
+}
+
+/** The Tools pages load their code only when opened. */
+let toolsMod = null;
+async function renderToolPage(root, which) {
+  if (!toolsMod) {
+    toolsMod = import('./pdf-editor.js');
+    toolsMod.catch(() => { toolsMod = null; });
+  }
+  let m;
+  try { m = await toolsMod; } catch { toast('The tools could not load. Check your connection and try again.'); return; }
+  await m.cssReady;
+  m.initTools({ toast, go, setTitle: (t, o = {}) => setHeader(t, o) });
+  if (which === 'pdf') m.renderPdfEditor(root); else if (which === 'compress') m.renderCompress(root); else m.renderTools(root);
 }
 
 /** Show whatever the address says: a chat, a page, or a new chat. */
@@ -199,7 +213,7 @@ async function route() {
   if (m?.[1] === 'c') { if (m[2] !== state.chat?.id || state.view !== 'chat') await openChat(m[2]); return; }
   if (state.busy) stop();
   const root = $('view-page');
-  if (hash === '#/projects') { showView('projects'); await renderProjects(root); } else if (m?.[1] === 'p') { showView('project'); await renderProject(root, m[2]); } else if (hash === '#/notes') { showView('notes'); await renderNotes(root); } else if (m?.[1] === 'n') { showView('note'); await renderNote(root, m[2]); } else if (hash === '#/artifacts') { showView('artifacts'); await renderArtifacts(root); } else if (m?.[1] === 'a') { showView('artifact'); await renderArtifact(root, m[2]); } else if (hash.startsWith(SHARE_PREFIX)) { showView('shared'); await renderShared(root, hash.slice(SHARE_PREFIX.length)); } else { newChat(); return; }
+  if (hash === '#/projects') { showView('projects'); await renderProjects(root); } else if (m?.[1] === 'p') { showView('project'); await renderProject(root, m[2]); } else if (hash === '#/notes') { showView('notes'); await renderNotes(root); } else if (m?.[1] === 'n') { showView('note'); await renderNote(root, m[2]); } else if (hash === '#/artifacts') { showView('artifacts'); await renderArtifacts(root); } else if (m?.[1] === 'a') { showView('artifact'); await renderArtifact(root, m[2]); } else if (hash.startsWith(SHARE_PREFIX)) { showView('shared'); await renderShared(root, hash.slice(SHARE_PREFIX.length)); } else if (/^#\/tools(\/(pdf|compress))?$/.test(hash)) { showView('tools'); await renderToolPage(root, hash.slice(8)); } else { newChat(); return; }
   root.scrollTop = 0;
   if (narrow()) setSidebar(false);
   document.querySelectorAll('.chat-item').forEach((n) => n.classList.remove('active'));
@@ -1526,7 +1540,6 @@ function renderSlash() {
   list.innerHTML = slash.items.map((x, i) => `<div class="slash-opt${i === slash.active ? ' active' : ''}" role="option" id="slash-${i}" aria-selected="${i === slash.active}" data-i="${i}">
     ${toolIcon(x.tool)}<b>${x.cmd.trim()}</b><span>${x.hint}</span><small>${escapeHTML(x.example)}</small></div>`).join('');
   list.hidden = false;
-  el.input.setAttribute('aria-expanded', 'true');
   el.input.setAttribute('aria-activedescendant', `slash-${slash.active}`);
 }
 
@@ -1534,7 +1547,6 @@ function closeSlash() {
   $('slash-list').hidden = true;
   slash.items = [];
   slash.active = 0;
-  el.input.setAttribute('aria-expanded', 'false');
   el.input.removeAttribute('aria-activedescendant');
 }
 
@@ -1668,6 +1680,9 @@ function paletteActions() {
     { label: 'Go to Notes', run: () => go('#/notes') },
     { label: 'New artifact', run: async () => { const a = await createArtifact({ kind: 'html' }); go(`#/a/${a.id}`); } },
     { label: 'Go to Artifacts', run: () => go('#/artifacts') },
+    { label: 'Open the PDF editor', run: () => go('#/tools/pdf') },
+    { label: 'Compress a PDF', run: () => go('#/tools/compress') },
+    { label: 'Go to Tools', run: () => go('#/tools') },
     { label: 'Settings', hint: `${MOD} ,`, run: () => openSettings() },
     { label: `Theme: switch to ${document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark'}`, run: () => {
       const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);

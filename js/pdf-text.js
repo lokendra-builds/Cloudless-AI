@@ -8,7 +8,7 @@ export const MAX_PDF_PAGES = 200;      // read at most this many pages
 export const MAX_PDF_CHARS = 200_000;  // and keep at most this much text
 
 let lib = null;
-async function pdfjs() {
+export async function pdfjs() {
   if (!lib) {
     lib = import('../vendor/pdfjs/pdf.min.mjs').then((m) => {
       m.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
@@ -32,29 +32,37 @@ function pageText(items) {
 }
 
 /**
- * Text of a PDF given as bytes (ArrayBuffer or Uint8Array).
- * Returns { text, pages, read, cut }: `pages` is the page count, `read` how many were read,
- * `cut` whether pages or text were left out. A scanned PDF (only pictures) gives text ''.
+ * Open a PDF with pdf.js. Returns { task, doc }; call task.destroy() when done.
+ * `forText` skips loading fonts, which reading text does not need (drawing pages does).
  * Throws an Error with a friendly message for a broken or password-protected file.
  */
-export async function pdfText(bytes, { maxPages = MAX_PDF_PAGES, maxChars = MAX_PDF_CHARS } = {}) {
+export async function openPdf(bytes, { forText = false } = {}) {
   const m = await pdfjs();
   const task = m.getDocument({
     data: new Uint8Array(bytes).slice(), // a copy: pdf.js hands its buffer to the worker
     cMapUrl: new URL('../vendor/pdfjs/cmaps/', import.meta.url).href,
     cMapPacked: true,
     isEvalSupported: false,
-    disableFontFace: true,
-    useSystemFonts: false,
+    disableFontFace: forText,
+    useSystemFonts: !forText,
   });
-  let doc;
   try {
-    doc = await task.promise;
+    return { task, doc: await task.promise };
   } catch (e) {
     task.destroy();
     if (e?.name === 'PasswordException') throw new Error('This PDF is locked with a password');
     throw new Error('This PDF could not be read; it may be broken');
   }
+}
+
+/**
+ * Text of a PDF given as bytes (ArrayBuffer or Uint8Array).
+ * Returns { text, pages, read, cut }: `pages` is the page count, `read` how many were read,
+ * `cut` whether pages or text were left out. A scanned PDF (only pictures) gives text ''.
+ * Throws an Error with a friendly message for a broken or password-protected file.
+ */
+export async function pdfText(bytes, { maxPages = MAX_PDF_PAGES, maxChars = MAX_PDF_CHARS } = {}) {
+  const { task, doc } = await openPdf(bytes, { forText: true });
   try {
     const pages = doc.numPages;
     const read = Math.min(pages, maxPages);

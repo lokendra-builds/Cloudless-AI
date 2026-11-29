@@ -362,7 +362,7 @@ export async function renderNotes(root, filter = 'all') {
   root.replaceChildren(h('div', { class: 'page-inner' },
     h('div', { class: 'page-head' }, h('h1', { class: 'page-title' }, 'Notes'),
       h('button', { type: 'button', class: 'btn primary', id: 'new-note', onclick: newNote, html: `${ICON.plus}<span>New note</span>` })),
-    h('p', { class: 'page-sub' }, 'Your own notes, on their own or inside a project. Save any AI reply here with one click.'),
+    h('p', { class: 'page-sub' }, 'Your own notes, on their own or inside a project. Save any AI reply here with one click, and download any note as a PDF.'),
     h('div', { class: 'filter-row' }, chip('all', 'All'), chip('unfiled', 'Not in a project'), projects.map((p) => chip(p.id, p.name))),
     shown.length ? h('div', { class: 'rows', id: 'notes-list' }, shown.map((n) => noteRow(n, byId)))
       : emptyBox(ICON.note, 'No notes here', 'Write your first note, or use "Save as note" under any AI reply.', h('button', { type: 'button', class: 'btn accent', onclick: newNote }, 'Write a note'))));
@@ -411,6 +411,7 @@ export async function renderNote(root, id) {
       saved,
       h('button', { type: 'button', class: 'act', title: 'Copy note', 'aria-label': 'Copy note', onclick: () => navigator.clipboard?.writeText(n.body || '').then(() => ctx.toast('Copied')),
         html: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>' }),
+      h('button', { type: 'button', class: 'btn sm note-pdf', id: 'note-pdf', title: 'Download this note as a PDF', onclick: (e) => downloadNotePdf(n, e.currentTarget), html: `${ICON.download}<span>PDF</span>` }),
       h('button', { type: 'button', class: 'danger sm', id: 'note-delete', onclick: async () => {
         if (!confirm('Delete this note?')) return;
         await deleteItem('notes', n.id);
@@ -420,6 +421,21 @@ export async function renderNote(root, id) {
     body, preview));
   if (!n.body) title.select();
   else mode(true); // an existing note opens as formatted text; "Edit" switches to the source
+}
+
+async function downloadNotePdf(n, btn) {
+  btn.disabled = true;
+  try {
+    const [{ notePdf }, { saveFile, baseName }] = await Promise.all([import('./note-pdf.js'), import('./pdf-tools.js')]);
+    const bytes = await notePdf({ title: n.title || 'Untitled note', body: n.body || '', date: new Date(n.updatedAt || Date.now()) });
+    const name = `${baseName(n.title || 'note')}.pdf`;
+    saveFile(bytes, name);
+    ctx.toast(`Saved ${name}`);
+  } catch {
+    ctx.toast('The PDF could not be made. Check your connection and try again.');
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 // ---------------------------------------------------------------- Artifacts list
@@ -457,6 +473,35 @@ function downloadArtifact(a) {
   const link = h('a', { href: URL.createObjectURL(new Blob([a.content], { type: KINDS[a.kind]?.mime || 'text/plain' })), download: fileName(a) });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+}
+
+/** The file and PDF download buttons for an artifact. HTML pages have no PDF version. */
+function downloadButtons(a) {
+  const ext = fileName(a).split('.').pop();
+  const file = h('button', { type: 'button', class: 'btn sm', id: 'artifact-download', title: `Download ${fileName(a)}`, onclick: () => downloadArtifact(a), html: `${ICON.download}<span>.${ext}</span>` });
+  if (a.kind === 'html') return [file];
+  const pdf = h('button', { type: 'button', class: 'btn sm', id: 'artifact-pdf', title: 'Download as PDF', html: `${ICON.download}<span>PDF</span>`, onclick: () => downloadArtifactPdf(a, pdf) });
+  return [file, pdf];
+}
+
+async function downloadArtifactPdf(a, btn) {
+  btn.disabled = true;
+  try {
+    const [m, { saveFile, baseName }] = await Promise.all([import('./note-pdf.js'), import('./pdf-tools.js')]);
+    const title = a.title || 'Untitled artifact';
+    const date = new Date(a.updatedAt || Date.now());
+    let bytes;
+    if (a.kind === 'svg') bytes = await m.svgPdf({ title, svg: a.content });
+    else if (a.kind === 'code') bytes = await m.notePdf({ title, date, body: `\`\`\`${(a.lang || '').replace(/[^\w+#.-]/g, '')}\n${String(a.content || '').replace(/```/g, '`\u200b``')}\n\`\`\`` });
+    else bytes = await m.notePdf({ title, date, body: a.content || '' });
+    const name = `${baseName(title.replace(/\.(md|markdown|svg|txt)$/i, ''))}.pdf`;
+    saveFile(bytes, name);
+    ctx.toast(`Saved ${name}`);
+  } catch {
+    ctx.toast('The PDF could not be made. Check your connection and try again.');
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function copy(text, what = 'Copied') {
@@ -556,7 +601,7 @@ export async function renderArtifact(root, id) {
     kind, lang, tabs.node, saved,
     h('button', { type: 'button', class: 'btn sm accent', id: 'artifact-share', html: `${ICON.share}<span>Share</span>`, onclick: () => showShare(a, shareBox) }),
     h('button', { type: 'button', class: 'act', title: 'Copy', 'aria-label': 'Copy content', html: ICON.copy, onclick: () => copy(a.content) }),
-    h('button', { type: 'button', class: 'act', id: 'artifact-download', title: 'Download', 'aria-label': `Download ${fileName(a)}`, html: ICON.download, onclick: () => downloadArtifact(a) }),
+    ...downloadButtons(a),
     h('button', { type: 'button', class: 'danger sm', id: 'artifact-delete', onclick: async () => {
       if (!confirm('Delete this artifact?')) return;
       await deleteItem('artifacts', a.id);
@@ -609,6 +654,6 @@ export async function renderShared(root, data) {
       h('label', { class: 'note-proj', html: ICON.folder }, select),
       saveBtn,
       h('button', { type: 'button', class: 'act', title: 'Copy', 'aria-label': 'Copy content', html: ICON.copy, onclick: () => copy(a.content) }),
-      h('button', { type: 'button', class: 'act', title: 'Download', 'aria-label': `Download ${fileName(a)}`, html: ICON.download, onclick: () => downloadArtifact(a) })),
+      ...downloadButtons(a)),
     stage, source));
 }

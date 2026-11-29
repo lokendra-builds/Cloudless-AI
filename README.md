@@ -69,7 +69,7 @@ python3 -m http.server 8081
 | **Familiar chat** | Streaming replies, Markdown, tables, highlighted code with a copy button. Every message shows its date and time, with copy, resend, edit, retry and stop. |
 | **Live HTML preview** | When a reply contains a web page, it opens in a panel on the right and runs there, sandboxed and offline. Switch between Preview and Code, copy or download it. |
 | **Projects** | Group chats and notes. Give a project its own instructions and knowledge files; every chat inside uses them. |
-| **Notes** | Markdown notes on their own or inside a project. Save any AI reply as a note in one click. |
+| **Notes** | Markdown notes on their own or inside a project. Save any AI reply as a note in one click, and download any note as a neat PDF. |
 | **Artifacts** | HTML pages, SVG images, Markdown documents and code files you keep, on their own or inside a project. Press **Save** on any code block in a reply, or make one yourself. Preview and edit side by side; HTML runs sandboxed and offline. |
 | **Share as a link** | **Share** packs the whole artifact into the link itself (compressed, after the `#`), so there is no upload and no server. Whoever opens the link sees it in their own browser and can **Save to my artifacts**. Very long links are flagged; files too big for a link can be downloaded instead. |
 | **Live status** | While a reply is made you see what is really happening, step by step, with real timings: loading the model, reading project files and attachments, searching the web, reading the conversation, thinking, writing (with tokens per second). When it's done it folds to one line, "Done · 5 steps · 6.2s", saved with the reply. |
@@ -77,6 +77,8 @@ python3 -m http.server 8081
 | **Memory meter** | A small ring shows how full the model's memory is, and tells you when old messages start to drop out. Click it to change the size. |
 | **Context window slider** | 4K tokens by default. Raise it to 8K, 16K or 32K in Settings to keep longer chats and bigger project files in view. Each model only offers sizes it was trained for and that fit in memory, and the app shows the RAM it will use. |
 | **Web tools (opt-in)** | Let a chat look things up: **Wikipedia** search, **DuckDuckGo** instant answers, and **Read links** (any web page as text, through Jina Reader). All off by default. Turn them on from the **Web** button, or ask by name in one message: `/wiki Taj Mahal`, `/ddg Einstein`, `/read https://…`. Each reply shows what was searched and numbered source links, and the line under the box says exactly where your question goes. |
+| **PDF editor** | Under **Tools**: open any PDF and add text, pictures, highlights, boxes, lines, arrows, pen drawings and your signature. White-out covers old text so you can type over it. Turn, reorder, delete or add pages, merge another PDF in, then download a fresh PDF. The original text stays selectable. |
+| **Compress PDF** | Make a PDF smaller for email: keep everything exactly, or turn pages into lighter pictures (three levels) for the biggest saving. You see the size before and after. |
 | **Command palette** | Press Ctrl+K (⌘K on Mac) to jump to any chat, project, note or artifact, or run an action. Press ? for all shortcuts. |
 | **Export** | Copy a chat as Markdown or download it as a `.md` file from the chat's title menu. |
 | **Search** | Find any chat by its title or by words inside it. |
@@ -125,6 +127,8 @@ python3 -m http.server 8081
 <p align="center"><img src="screenshots/12-web-tools.png" alt="A reply that searched Wikipedia, with numbered citations, source cards and the Web tools menu open" width="100%"><br><sub>Web tools: turn on Wikipedia, DuckDuckGo or link reading, and every answer shows its sources</sub></p>
 
 <p align="center"><img src="screenshots/13-artifacts.png" alt="An HTML artifact, a Pomodoro timer, running in its preview with the share link shown above it" width="100%"><br><sub>Artifacts: keep pages, images, documents and code, and share any of them as a link that carries the whole artifact</sub></p>
+
+<p align="center"><img src="screenshots/15-pdf-editor.png" alt="The PDF editor with a research paper open: a typed note, a highlight, an arrow and a picture added, page thumbnails on the left and the tool bar on top" width="100%"><br><sub>Tools → PDF editor: add text, pictures, highlights, shapes and a signature, rearrange pages, and download a fresh PDF</sub></p>
 
 <p align="center"><sub>Screenshots use scripted demo replies so they're repeatable. With a real model, the answers are its own.</sub></p>
 
@@ -218,6 +222,9 @@ Yes, once the app and a model have loaded one time.
 **Can the model read my PDFs?**
 Yes, PDFs that contain text. The text is read in your browser with [pdf.js](https://mozilla.github.io/pdf.js/) (loaded only the first time you attach a PDF) and given to the model, and the PDF also opens in the side panel. Scanned PDFs, which are only pictures, can't be read yet; the live status says so. A small model's 4K memory holds about the first 6,000 characters of each file, so ask about a part or paste the section you need for long documents. You can add PDFs to a project too.
 
+**Can I edit a PDF?**
+Yes, in **Tools → PDF editor**. Add text, pictures, highlights, shapes and a signature, rearrange pages, and download a new PDF. The file never leaves your browser. Text that is already in the PDF can't be retyped in place (a PDF stores it as fixed pieces, not as paragraphs), so use **White-out** to cover it and type the new words on top. White-out only hides the old text: it is still inside the file, so don't use it to remove secrets. Every PDF the tools make carries a small footer: a thin line, then "Made with Cloudless-AI" and the site address, as a link.
+
 **Is the HTML preview safe?**
 It runs in a sandboxed frame with its own empty origin and a content policy that blocks all network requests, so a page can't read your chats or send data anywhere.
 
@@ -231,7 +238,7 @@ No. Other apps can share the same site (on GitHub Pages every repo of an account
 
 There is nothing to compile: the repository root is the site. The live demo is a clean copy of it (no screenshots) on GitHub Pages, and any static host works the same way: upload the files and open `index.html`.
 
-The app is checked by 103 end-to-end tests that drive it in headless Chromium with a mock model (pytest + Playwright). They are kept outside this repository.
+The app is checked by 116 end-to-end tests that drive it in headless Chromium with a mock model (pytest + Playwright). They are kept outside this repository.
 
 ## Project layout
 
@@ -241,17 +248,24 @@ about.html            static About page: features, models, privacy, FAQ (no Java
 llms.txt              plain summary for AI assistants (llmstxt.org)
 css/app.css           warm light and dark themes
 css/about.css         About page styles
+css/pdf.css           Tools pages
 js/app.js             chat screen, sidebar, header menu, model menu, settings
 js/pages.js           Projects, Notes and Artifacts pages
 js/artifacts.js       artifact kinds, share links (compress into the URL), sandbox
 js/llm.js             CPU (wllama) and GPU (WebLLM) engines, streaming
 js/chats.js           prompt building, project knowledge budget, titles
 js/tools.js           web tools: Wikipedia, DuckDuckGo, Jina Reader
+js/pdf-text.js        reads the text inside PDFs (pdf.js)
+js/pdf-editor.js      Tools pages: PDF editor and Compress PDF
+js/pdf-tools.js       writes edited and compressed PDFs (pdf-lib), the footer
+js/note-pdf.js        a note as a PDF
 js/markdown.js        safe Markdown renderer (escapes all HTML)
 js/highlight.js       tiny code highlighter
 js/storage.js         IndexedDB and localStorage, "Delete all data"
 vendor/wllama/        llama.cpp WebAssembly runtime (MIT)
 vendor/fonts/         Source Serif 4 and Inter (SIL OFL 1.1)
+vendor/pdfjs/         pdf.js, draws and reads PDFs (Apache-2.0)
+vendor/pdf-lib/       pdf-lib, writes PDFs (MIT)
 coi-serviceworker.js  cross-origin isolation for multi-threading (MIT)
 ```
 
@@ -265,7 +279,7 @@ Issues and pull requests are welcome. Run it locally with `python3 -m http.serve
 
 ## Credits
 
-[wllama](https://github.com/ngxson/wllama) and [llama.cpp](https://github.com/ggml-org/llama.cpp) for CPU inference, [WebLLM](https://github.com/mlc-ai/web-llm) for GPU inference, [coi-serviceworker](https://github.com/gzuidhof/coi-serviceworker), [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) for reading PDFs, and the [Source Serif 4](https://github.com/adobe-fonts/source-serif) and [Inter](https://rsms.me/inter/) fonts. Model weights come from their authors on Hugging Face under their own licenses. The optional web tools use the [Wikipedia API](https://www.mediawiki.org/wiki/API:Main_page) (article text is CC BY-SA 4.0; every reply links its sources), the [DuckDuckGo Instant Answer API](https://duckduckgo.com/duckduckgo-help-pages/open-source/instant-answer-interface/) and [Jina Reader](https://jina.ai/reader/), each under its own terms.
+[wllama](https://github.com/ngxson/wllama) and [llama.cpp](https://github.com/ggml-org/llama.cpp) for CPU inference, [WebLLM](https://github.com/mlc-ai/web-llm) for GPU inference, [coi-serviceworker](https://github.com/gzuidhof/coi-serviceworker), [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) for reading and drawing PDFs, [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) for writing them, and the [Source Serif 4](https://github.com/adobe-fonts/source-serif) and [Inter](https://rsms.me/inter/) fonts. Model weights come from their authors on Hugging Face under their own licenses. The optional web tools use the [Wikipedia API](https://www.mediawiki.org/wiki/API:Main_page) (article text is CC BY-SA 4.0; every reply links its sources), the [DuckDuckGo Instant Answer API](https://duckduckgo.com/duckduckgo-help-pages/open-source/instant-answer-interface/) and [Jina Reader](https://jina.ai/reader/), each under its own terms.
 
 ## License
 
