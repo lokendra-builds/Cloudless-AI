@@ -206,6 +206,20 @@ async function renderToolPage(root, which) {
   if (which === 'pdf') m.renderPdfEditor(root); else if (which === 'compress') m.renderCompress(root); else m.renderTools(root);
 }
 
+/** The image tools are a separate module, so the PDF tools never download them and back. */
+let imageMod = null;
+async function renderImagePage(root, which) {
+  if (!imageMod) {
+    imageMod = import('./image-editor.js');
+    imageMod.catch(() => { imageMod = null; });
+  }
+  let m;
+  try { m = await imageMod; } catch { toast('The image tools could not load. Check your connection and try again.'); return; }
+  await m.cssReady;
+  m.initImageTools({ toast, go, setTitle: (t, o = {}) => setHeader(t, o) });
+  if (which === 'image') m.renderImageEditor(root); else m.renderImageCompress(root, which.slice(6));
+}
+
 /** Show whatever the address says: a chat, a page, or a new chat. */
 async function route() {
   const hash = location.hash;
@@ -213,7 +227,7 @@ async function route() {
   if (m?.[1] === 'c') { if (m[2] !== state.chat?.id || state.view !== 'chat') await openChat(m[2]); return; }
   if (state.busy) stop();
   const root = $('view-page');
-  if (hash === '#/projects') { showView('projects'); await renderProjects(root); } else if (m?.[1] === 'p') { showView('project'); await renderProject(root, m[2]); } else if (hash === '#/notes') { showView('notes'); await renderNotes(root); } else if (m?.[1] === 'n') { showView('note'); await renderNote(root, m[2]); } else if (hash === '#/artifacts') { showView('artifacts'); await renderArtifacts(root); } else if (m?.[1] === 'a') { showView('artifact'); await renderArtifact(root, m[2]); } else if (hash.startsWith(SHARE_PREFIX)) { showView('shared'); await renderShared(root, hash.slice(SHARE_PREFIX.length)); } else if (/^#\/tools(\/(pdf|compress))?$/.test(hash)) { showView('tools'); await renderToolPage(root, hash.slice(8)); } else { newChat(); return; }
+  if (hash === '#/projects') { showView('projects'); await renderProjects(root); } else if (m?.[1] === 'p') { showView('project'); await renderProject(root, m[2]); } else if (hash === '#/notes') { showView('notes'); await renderNotes(root); } else if (m?.[1] === 'n') { showView('note'); await renderNote(root, m[2]); } else if (hash === '#/artifacts') { showView('artifacts'); await renderArtifacts(root); } else if (m?.[1] === 'a') { showView('artifact'); await renderArtifact(root, m[2]); } else if (hash.startsWith(SHARE_PREFIX)) { showView('shared'); await renderShared(root, hash.slice(SHARE_PREFIX.length)); } else if (/^#\/tools(\/(pdf|compress))?$/.test(hash)) { showView('tools'); await renderToolPage(root, hash.slice(8)); } else if (/^#\/tools\/image(-(compress|resize|convert))?$/.test(hash)) { showView('tools'); await renderImagePage(root, hash.slice(8)); } else { newChat(); return; }
   root.scrollTop = 0;
   if (narrow()) setSidebar(false);
   document.querySelectorAll('.chat-item').forEach((n) => n.classList.remove('active'));
@@ -1682,6 +1696,10 @@ function paletteActions() {
     { label: 'Go to Artifacts', run: () => go('#/artifacts') },
     { label: 'Open the PDF editor', run: () => go('#/tools/pdf') },
     { label: 'Compress a PDF', run: () => go('#/tools/compress') },
+    { label: 'Open the image editor', run: () => go('#/tools/image') },
+    { label: 'Compress an image', run: () => go('#/tools/image-compress') },
+    { label: 'Resize an image', run: () => go('#/tools/image-resize') },
+    { label: 'Convert an image to JPG, PNG or WebP', run: () => go('#/tools/image-convert') },
     { label: 'Go to Tools', run: () => go('#/tools') },
     { label: 'Settings', hint: `${MOD} ,`, run: () => openSettings() },
     { label: `Theme: switch to ${document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark'}`, run: () => {

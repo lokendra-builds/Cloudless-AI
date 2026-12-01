@@ -10,6 +10,10 @@ Author: Lokendra Singh Rathore, India. License: MIT. Price: free.
 - [About, features, models and FAQ](https://lokendra-builds.github.io/Cloudless-AI/about.html): a plain HTML page that works without JavaScript
 - [PDF editor](https://lokendra-builds.github.io/Cloudless-AI/#/tools/pdf): edit, mark up and sign a PDF in the browser
 - [Compress PDF](https://lokendra-builds.github.io/Cloudless-AI/#/tools/compress): make a PDF smaller in the browser
+- [Image editor](https://lokendra-builds.github.io/Cloudless-AI/#/tools/image): crop, rotate, straighten, adjust, filter, annotate and blur a photo in the browser
+- [Compress image](https://lokendra-builds.github.io/Cloudless-AI/#/tools/image-compress): shrink many pictures at once, by quality or to a size in KB
+- [Resize image](https://lokendra-builds.github.io/Cloudless-AI/#/tools/image-resize): resize pictures by the longest side or by percent
+- [Convert image](https://lokendra-builds.github.io/Cloudless-AI/#/tools/image-convert): change pictures to JPG, PNG or WebP
 - [Source code and README](https://github.com/lokendra-builds/Cloudless-AI): install, run, test and deploy instructions
 
 ## Key facts
@@ -28,6 +32,7 @@ Author: Lokendra Singh Rathore, India. License: MIT. Price: free.
 - Live status: each reply shows the steps the app really took (loading the model, reading project files, web search, reading the conversation, thinking, writing) with real timings and tokens per second.
 - PDF reading: the text inside an attached PDF is extracted in the browser with pdf.js and given to the model. PDFs can be project files too.
 - Tools: a PDF editor (add text, images, highlights, boxes, lines, arrows, pen drawings and a signature; white-out; turn, reorder, delete, merge and add blank pages; download a new PDF) and Compress PDF (lossless re-save, or pages redrawn as JPEG pictures at three levels). Built with pdf-lib and pdf.js, all in the browser. Notes download as PDFs. Every PDF made carries a small "Made with Cloudless-AI" footer.
+- Image tools: an image editor (crop with fixed shapes, quarter turns, flips, straighten; exposure, brightness, contrast, saturation, warmth, hue, sharpen, blur, vignette; nine filters; text, pen, lines, arrows, boxes, stickers; blur or pixelate patches; resize; before/after; undo) and Compress / Resize / Convert image (many files, quality levels or a target size in KB, longest side or percent, JPG/PNG/WebP, .zip download). Canvas only, no library, nothing uploaded, EXIF removed, no watermark.
 - Projects: chats, notes and artifacts grouped together, with shared instructions and knowledge files.
 - Notes: Markdown notes; any reply can be saved as a note.
 - Artifacts: HTML pages, SVG images, Markdown documents and code files. A share link carries the whole artifact inside the URL (compressed, after the #), so sharing needs no server.
@@ -37,6 +42,7 @@ Author: Lokendra Singh Rathore, India. License: MIT. Price: free.
 ## Limits
 
 - Models are small (0.5B to 8B parameters), so answers are simpler and slower than those of large cloud models, and can be wrong.
+- The image tools cannot open HEIC photos in browsers that do not support HEIC (all but Safari). PNG stays lossless, so only resizing or changing to JPG/WebP makes it much smaller.
 - The PDF editor cannot retype text already in a PDF; white-out covers it visually but the old text stays in the file. Compressing to pictures makes text unselectable.
 - PDF text is read in the browser (pdf.js) and given to the model, but scanned PDFs (pictures only) cannot be read, and a small model's 4K memory holds only about the first 6,000 characters of a file.
 - It does not generate photos or images; it can write SVG images and HTML pages as code.

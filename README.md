@@ -79,6 +79,8 @@ python3 -m http.server 8081
 | **Web tools (opt-in)** | Let a chat look things up: **Wikipedia** search, **DuckDuckGo** instant answers, and **Read links** (any web page as text, through Jina Reader). All off by default. Turn them on from the **Web** button, or ask by name in one message: `/wiki Taj Mahal`, `/ddg Einstein`, `/read https://…`. Each reply shows what was searched and numbered source links, and the line under the box says exactly where your question goes. |
 | **PDF editor** | Under **Tools**: open any PDF and add text, pictures, highlights, boxes, lines, arrows, pen drawings and your signature. White-out covers old text so you can type over it. Turn, reorder, delete or add pages, merge another PDF in, then download a fresh PDF. The original text stays selectable. |
 | **Compress PDF** | Make a PDF smaller for email: keep everything exactly, or turn pages into lighter pictures (three levels) for the biggest saving. You see the size before and after. |
+| **Image editor** | Under **Tools**: crop (free, square, 4:5, 16:9, passport and more), turn, flip and straighten a photo; fix exposure, brightness, contrast, saturation, warmth, hue, sharpness, blur and vignette; pick one of nine filters; add text, pen drawings, lines, arrows, boxes and stickers; blur or pixelate faces and number plates; resize; compare with the original; undo anything. Download as JPG, PNG or WebP with the size shown first. |
+| **Compress, resize and convert images** | Drop in many pictures at once. Shrink them by quality or to fit under a size in KB, resize by the longest side or by percent, or change them to JPG, PNG or WebP. See every before and after size, download one by one or all as a .zip. Hidden photo details (place, time, camera) are removed. |
 | **Command palette** | Press Ctrl+K (⌘K on Mac) to jump to any chat, project, note or artifact, or run an action. Press ? for all shortcuts. |
 | **Export** | Copy a chat as Markdown or download it as a `.md` file from the chat's title menu. |
 | **Search** | Find any chat by its title or by words inside it. |
@@ -129,6 +131,8 @@ python3 -m http.server 8081
 <p align="center"><img src="screenshots/13-artifacts.png" alt="An HTML artifact, a Pomodoro timer, running in its preview with the share link shown above it" width="100%"><br><sub>Artifacts: keep pages, images, documents and code, and share any of them as a link that carries the whole artifact</sub></p>
 
 <p align="center"><img src="screenshots/15-pdf-editor.png" alt="The PDF editor with a research paper open: a typed note, a highlight, an arrow and a picture added, page thumbnails on the left and the tool bar on top" width="100%"><br><sub>Tools → PDF editor: add text, pictures, highlights, shapes and a signature, rearrange pages, and download a fresh PDF</sub></p>
+
+<p align="center"><img src="screenshots/16-image-editor.png" alt="The image editor with a sunset photo cropped to 4:5 and the words Golden hour added on top, the Draw panel with text, colour and sticker controls on the right" width="100%"><br><sub>Tools → Image editor: crop, turn, adjust, filters, text, stickers and blur, then download as JPG, PNG or WebP</sub></p>
 
 <p align="center"><sub>Screenshots use scripted demo replies so they're repeatable. With a real model, the answers are its own.</sub></p>
 
@@ -219,6 +223,9 @@ Multi-threaded CPU inference needs cross-origin isolation. Static hosts like Git
 **Can I use it offline?**
 Yes, once the app and a model have loaded one time.
 
+**Can I edit or shrink photos?**
+Yes, in **Tools → Image editor** and **Compress / Resize / Convert image**. Everything runs on a canvas in your browser, so your photos are never uploaded, and no extra download is needed. Saved pictures lose the hidden details a camera stores (EXIF: place, time, camera model), and carry no watermark. Browsers other than Safari can't open iPhone HEIC photos; choose "Most Compatible" in the iPhone camera settings or share the photo as JPG.
+
 **Can the model read my PDFs?**
 Yes, PDFs that contain text. The text is read in your browser with [pdf.js](https://mozilla.github.io/pdf.js/) (loaded only the first time you attach a PDF) and given to the model, and the PDF also opens in the side panel. Scanned PDFs, which are only pictures, can't be read yet; the live status says so. A small model's 4K memory holds about the first 6,000 characters of each file, so ask about a part or paste the section you need for long documents. You can add PDFs to a project too.
 
@@ -238,7 +245,7 @@ No. Other apps can share the same site (on GitHub Pages every repo of an account
 
 There is nothing to compile: the repository root is the site. The live demo is a clean copy of it (no screenshots) on GitHub Pages, and any static host works the same way: upload the files and open `index.html`.
 
-The app is checked by 116 end-to-end tests that drive it in headless Chromium with a mock model (pytest + Playwright). They are kept outside this repository.
+The app is checked by 131 end-to-end tests that drive it in headless Chromium with a mock model (pytest + Playwright). They are kept outside this repository.
 
 ## Project layout
 
@@ -249,6 +256,7 @@ llms.txt              plain summary for AI assistants (llmstxt.org)
 css/app.css           warm light and dark themes
 css/about.css         About page styles
 css/pdf.css           Tools pages
+css/image.css         Image editor and Compress image
 js/app.js             chat screen, sidebar, header menu, model menu, settings
 js/pages.js           Projects, Notes and Artifacts pages
 js/artifacts.js       artifact kinds, share links (compress into the URL), sandbox
@@ -259,6 +267,8 @@ js/pdf-text.js        reads the text inside PDFs (pdf.js)
 js/pdf-editor.js      Tools pages: PDF editor and Compress PDF
 js/pdf-tools.js       writes edited and compressed PDFs (pdf-lib), the footer
 js/note-pdf.js        a note as a PDF
+js/image-editor.js    Tools pages: Image editor, Compress / Resize / Convert image
+js/image-tools.js     turns, crops, colour, blur, drawing, saving and .zip, on a canvas
 js/markdown.js        safe Markdown renderer (escapes all HTML)
 js/highlight.js       tiny code highlighter
 js/storage.js         IndexedDB and localStorage, "Delete all data"

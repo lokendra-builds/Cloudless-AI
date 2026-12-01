@@ -58,6 +58,10 @@ const ICON = {
   trash: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
   upload: I('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>'),
   lock: I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  photo: I('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/>'),
+  photoSqueeze: I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 12h4M8.5 10l1.5 2-1.5 2M18 12h-4M15.5 10L14 12l1.5 2"/>'),
+  resize: I('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 15h6V9"/><path d="M15 15L8 8"/>'),
+  convert: I('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'),
 };
 
 const TOOLS = [
@@ -195,6 +199,10 @@ export const TOOL_LIST = [
   { id: 'pdf', group: 'PDF', href: '#/tools/pdf', icon: 'edit', title: 'PDF editor', text: 'Text, images, highlights, signature', tags: 'edit sign fill annotate merge rotate pages' },
   { id: 'compress', group: 'PDF', href: '#/tools/compress', icon: 'squeeze', title: 'Compress PDF', text: 'Shrink a PDF for email', tags: 'shrink reduce size' },
   { id: 'notes', group: 'PDF', href: '#/notes', icon: 'note', title: 'Notes to PDF', text: 'Download a note as a PDF', tags: 'markdown export' },
+  { id: 'image', group: 'Image', href: '#/tools/image', icon: 'photo', title: 'Image editor', text: 'Crop, rotate, filters, text, blur', tags: 'photo picture edit crop rotate straighten flip filter brightness contrast text sticker draw blur pixelate redact' },
+  { id: 'image-compress', group: 'Image', href: '#/tools/image-compress', icon: 'photoSqueeze', title: 'Compress image', text: 'Smaller photos, many at once', tags: 'photo picture shrink reduce size kb jpg png webp batch zip' },
+  { id: 'image-resize', group: 'Image', href: '#/tools/image-resize', icon: 'resize', title: 'Resize image', text: 'Change size in pixels or %', tags: 'photo picture scale dimensions width height batch' },
+  { id: 'image-convert', group: 'Image', href: '#/tools/image-convert', icon: 'convert', title: 'Convert image', text: 'To JPG, PNG or WebP', tags: 'photo picture format jpg jpeg png webp change' },
 ];
 
 export function renderTools(root) {
@@ -222,7 +230,7 @@ export function renderTools(root) {
     h('div', { class: 'page-head' }, h('h1', { class: 'page-title' }, 'Tools'), search),
     h('p', { class: 'page-sub' }, 'Everyday file tools that work right here. Offline too, free, and your files never leave this device.'),
     ...sections, none,
-    h('p', { class: 'tools-trust', html: `${ICON.lock}<span>Nothing is uploaded: every tool runs in this browser tab. PDFs you download carry a small Cloudless-AI footer.</span>` })));
+    h('p', { class: 'tools-trust', html: `${ICON.lock}<span>Nothing is uploaded: every tool runs in this browser tab. PDFs you download carry a small Cloudless-AI footer; pictures stay unmarked.</span>` })));
 }
 
 function dropZone({ id, title, text, accept = 'application/pdf,.pdf', onFile }) {

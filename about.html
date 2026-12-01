@@ -27,7 +27,7 @@
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Cloudless-AI: a chat window answering with a Python code block, next to the words Private AI chat that runs in your browser">
   <meta property="og:locale" content="en_IN">
-  <meta property="article:modified_time" content="2026-11-27">
+  <meta property="article:modified_time" content="2026-11-30">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="About Cloudless-AI: free local LLM chat in your browser">
   <meta name="twitter:description" content="Open models on your own CPU or GPU, in the browser. No server, no account, no API key.">
@@ -44,9 +44,10 @@
         "name": "About Cloudless-AI: Free Local LLM Chat in Your Browser",
         "description": "How Cloudless-AI works: open models run on your own CPU or GPU inside the browser. Features, models, privacy, comparison and FAQ.",
         "inLanguage": "en",
-        "dateModified": "2026-11-27",
+        "dateModified": "2026-11-30",
         "about": { "@id": "https://lokendra-builds.github.io/Cloudless-AI/#app" },
         "primaryImageOfPage": "https://lokendra-builds.github.io/Cloudless-AI/assets/shot-chat.jpg",
+        "speakable": { "@type": "SpeakableSpecification", "cssSelector": [".hero h1", ".hero .lead", "#faq + .faq details p"] },
         "breadcrumb": {
           "@type": "BreadcrumbList",
           "itemListElement": [
@@ -65,9 +66,13 @@
           { "@type": "Question", "name": "Does it work offline?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. After the first visit and the first model download, the model is cached in the browser and chats work with the network off." } },
           { "@type": "Question", "name": "How do shared artifact links work without a server?", "acceptedAnswer": { "@type": "Answer", "text": "The whole artifact (an HTML page, SVG image, Markdown document or code file) is compressed into the link itself, after the # sign. Browsers never send that part of a link to a server, so the content only goes where you send the link, and it is unpacked in the other person's browser." } },
           { "@type": "Question", "name": "How is it different from ChatGPT or Claude.ai?", "acceptedAnswer": { "@type": "Answer", "text": "ChatGPT and Claude.ai run very large models on their own servers and need an account. Cloudless-AI runs small open models (0.4 to 5 GB) on your own device, so it is free and private, but its answers are simpler and slower than those of the largest models." } },
+          { "@type": "Question", "name": "Can I edit a PDF in my browser?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Tools → PDF editor adds text, pictures, highlights, shapes and a signature to any PDF, rearranges or merges its pages and downloads a fresh copy. Compress PDF makes a PDF smaller for email. The file never leaves your browser, and each PDF made carries a small Cloudless-AI footer." } },
+          { "@type": "Question", "name": "Can I edit, compress or resize photos?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Tools → Image editor crops, turns, straightens, adjusts and filters a photo, adds text or stickers, and blurs faces or number plates. Compress image makes many pictures smaller at once, even under a size in KB, and Resize and Convert image change their size or format. Nothing is uploaded." } },
           { "@type": "Question", "name": "Is Cloudless-AI free and open source?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free to use and its code is open source under the MIT license, on GitHub at github.com/lokendra-builds/Cloudless-AI." } }
         ]
-      }
+      },
+      {"@type": "HowTo", "@id": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-compress-image", "name": "How to compress an image", "description": "Make photos smaller in the browser, without uploading them.", "totalTime": "PT1M", "tool": {"@type": "HowToTool", "name": "A web browser"}, "step": [{"@type": "HowToStep", "position": 1, "name": "Open the tool", "text": "Open Tools → Compress image in Cloudless-AI.", "url": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-compress-image"}, {"@type": "HowToStep", "position": 2, "name": "Add pictures", "text": "Drop in one or more JPG, PNG or WebP pictures, or paste one with Ctrl V.", "url": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-compress-image"}, {"@type": "HowToStep", "position": 3, "name": "Choose how small", "text": "Pick a quality (Smallest file, Balanced or Best quality), or choose Under a size and type a limit in KB.", "url": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-compress-image"}, {"@type": "HowToStep", "position": 4, "name": "Download", "text": "Check the size before and after, then download each picture or all of them as one .zip file.", "url": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-compress-image"}]},
+      {"@type": "HowTo", "@id": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-edit-pdf", "name": "How to edit a PDF", "description": "Add text, pictures or a signature to a PDF in the browser.", "totalTime": "PT1M", "tool": {"@type": "HowToTool", "name": "A web browser"}, "step": [{"@type": "HowToStep", "position": 1, "name": "Open the PDF", "text": "Open Tools → PDF editor in Cloudless-AI and drop in the PDF.", "url": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-edit-pdf"}, {"@type": "HowToStep", "position": 2, "name": "Add what you need", "text": "Pick Text, Image, Highlight, a shape, Pen or Sign from the tool bar and click or drag on the page. Use White-out to cover old text and type over it.", "url": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-edit-pdf"}, {"@type": "HowToStep", "position": 3, "name": "Arrange the pages", "text": "Turn, move or delete pages in the thumbnails, or add a blank page or another PDF.", "url": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-edit-pdf"}, {"@type": "HowToStep", "position": 4, "name": "Download", "text": "Click Download PDF to save a fresh copy. The original text stays selectable.", "url": "https://lokendra-builds.github.io/Cloudless-AI/about.html#how-to-edit-pdf"}]}
     ]
   }
   </script>
@@ -127,6 +132,8 @@
         <article><h3 id="status">Live status</h3><p>While a reply is made you see what is really happening: loading the model, reading project files, searching the web, reading the conversation, thinking and writing, each with its real time and the speed in tokens per second.</p></article>
         <article><h3 id="pdf">Read PDFs</h3><p>Attach a PDF and the text inside it is read in your browser with pdf.js, then given to the model. The PDF also opens next to the chat. Scanned PDFs, which are only pictures, can't be read yet.</p></article>
         <article><h3 id="pdf-editor">PDF editor</h3><p>Under Tools: add text, pictures, highlights, shapes and your signature to any PDF, white-out old text and type over it, turn, reorder, delete or merge pages, then download a fresh PDF. The file never leaves your browser.</p></article>
+        <article><h3 id="image-editor">Image editor</h3><p>Crop, turn, flip and straighten a photo, fix its light and colour, add a filter, text, arrows or stickers, and blur faces or number plates. Download it as JPG, PNG or WebP. The photo never leaves your browser.</p></article>
+        <article><h3 id="compress-image">Compress, resize and convert images</h3><p>Shrink many pictures at once by quality or to fit under a size, resize them, or change them to JPG, PNG or WebP, then download them one by one or as a .zip. Hidden photo details such as the place are removed.</p></article>
         <article><h3 id="compress">Compress PDF</h3><p>Make a PDF smaller for email: keep every detail, or turn pages into lighter pictures for the biggest saving, with the size shown before and after. Notes download as PDFs too.</p></article>
         <article><h3 id="projects">Projects</h3><p>Group chats, notes and artifacts. Give a project its own instructions and knowledge files, and every chat inside it uses them.</p></article>
         <article><h3 id="artifacts">Artifacts and share links</h3><p>Keep HTML pages, SVG images, Markdown documents and code files as artifacts. Share one as a link that carries the whole artifact inside it, so no server is needed.</p></article>
@@ -139,6 +146,24 @@
         <img src="assets/shot-artifact.jpg" alt="An HTML artifact, a Pomodoro timer, running in its preview with its share link shown above it" width="1280" height="800" loading="lazy">
         <figcaption>An artifact and its share link: the whole page travels inside the link.</figcaption>
       </figure>
+    </section>
+
+    <section aria-labelledby="how-to">
+      <h2 id="how-to">How to use the tools</h2>
+      <h3 id="how-to-compress-image">How to compress an image</h3>
+      <ol class="steps">
+        <li><strong>Open the tool.</strong> Open Tools → Compress image in Cloudless-AI.</li>
+        <li><strong>Add pictures.</strong> Drop in one or more JPG, PNG or WebP pictures, or paste one with Ctrl V.</li>
+        <li><strong>Choose how small.</strong> Pick a quality (Smallest file, Balanced or Best quality), or choose Under a size and type a limit in KB.</li>
+        <li><strong>Download.</strong> Check the size before and after, then download each picture or all of them as one .zip file.</li>
+      </ol>
+      <h3 id="how-to-edit-pdf">How to edit a PDF</h3>
+      <ol class="steps">
+        <li><strong>Open the PDF.</strong> Open Tools → PDF editor in Cloudless-AI and drop in the PDF.</li>
+        <li><strong>Add what you need.</strong> Pick Text, Image, Highlight, a shape, Pen or Sign from the tool bar and click or drag on the page. Use White-out to cover old text and type over it.</li>
+        <li><strong>Arrange the pages.</strong> Turn, move or delete pages in the thumbnails, or add a blank page or another PDF.</li>
+        <li><strong>Download.</strong> Click Download PDF to save a fresh copy. The original text stays selectable.</li>
+      </ol>
     </section>
 
     <section aria-labelledby="models">
@@ -195,6 +220,8 @@
         <details><summary><h3>Does it work offline?</h3></summary><p>Yes. After the first visit and the first model download, the model is cached in the browser and chats work with the network off.</p></details>
         <details><summary><h3>How do shared artifact links work without a server?</h3></summary><p>The whole artifact (an HTML page, SVG image, Markdown document or code file) is compressed into the link itself, after the # sign. Browsers never send that part of a link to a server, so the content only goes where you send the link, and it is unpacked in the other person's browser.</p></details>
         <details><summary><h3>How is it different from ChatGPT or Claude.ai?</h3></summary><p>ChatGPT and Claude.ai run very large models on their own servers and need an account. Cloudless-AI runs small open models (0.4 to 5 GB) on your own device, so it is free and private, but its answers are simpler and slower than those of the largest models.</p></details>
+        <details><summary><h3>Can I edit a PDF in my browser?</h3></summary><p>Yes. Tools → PDF editor adds text, pictures, highlights, shapes and a signature to any PDF, rearranges or merges its pages and downloads a fresh copy. Compress PDF makes a PDF smaller for email. The file never leaves your browser, and each PDF made carries a small Cloudless-AI footer.</p></details>
+        <details><summary><h3>Can I edit, compress or resize photos?</h3></summary><p>Yes. Tools → Image editor crops, turns, straightens, adjusts and filters a photo, adds text or stickers, and blurs faces or number plates. Compress image makes many pictures smaller at once, even under a size in KB, and Resize and Convert image change their size or format. Nothing is uploaded.</p></details>
         <details><summary><h3>Is Cloudless-AI free and open source?</h3></summary><p>Yes. It is free to use and its code is open source under the MIT license, on GitHub at <a href="https://github.com/lokendra-builds/Cloudless-AI">github.com/lokendra-builds/Cloudless-AI</a>.</p></details>
       </div>
     </section>
@@ -206,7 +233,7 @@
   </main>
 
   <footer class="foot">
-    <p>Cloudless-AI by <a href="https://github.com/lokendra-builds">Lokendra Singh Rathore</a> · Made in India · MIT license · Updated <time datetime="2026-11-27">27 November 2026</time></p>
+    <p>Cloudless-AI by <a href="https://github.com/lokendra-builds">Lokendra Singh Rathore</a> · Made in India · MIT license · Updated <time datetime="2026-11-30">30 November 2026</time></p>
     <p><a href="./">Open the app</a> · <a href="https://github.com/lokendra-builds/Cloudless-AI">GitHub</a> · <a href="llms.txt">llms.txt</a></p>
     <p class="disclaimer">Not affiliated with Anthropic, OpenAI or Google. Product names belong to their owners.</p>
   </footer>
